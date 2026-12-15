@@ -52,11 +52,7 @@ export const useDocument_fork = <T extends DocumentData>(
     return () => {
       unsubscribe();
     };
-  }, [
-    ref.current,
-    options?.snapshotListenOptions?.includeMetadataChanges,
-    options?.snapshotListenOptions?.source,
-  ]);
+  }, [ref.current]);
 
   /** The comparison ref updates in an effect, one render after the prop. */
   if (!isRefEqual(docRef, ref.current)) return [undefined, true, undefined];

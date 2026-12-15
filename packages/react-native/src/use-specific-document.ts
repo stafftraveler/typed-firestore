@@ -1,9 +1,5 @@
 import { useMemo } from "react";
-import type {
-  DocumentData,
-  DocumentReference,
-  SnapshotListenOptions,
-} from "./firestore-types";
+import type { DocumentData, DocumentReference } from "./firestore-types";
 import {
   type DocumentHook,
   type DocumentOnceHook,
@@ -24,16 +20,13 @@ function useDocumentValue<T extends DocumentData>([snapshot, isLoading, error]:
         : undefined,
     [snapshot],
   );
-  return { value, isLoading, error, snapshot };
+  return { value, isLoading, error };
 }
 
 export function useSpecificDocumentResult<T extends DocumentData>(
   reference?: DocumentReference<T>,
-  snapshotListenOptions?: SnapshotListenOptions,
 ) {
-  return useDocumentValue(
-    useDocument_fork(reference, { snapshotListenOptions }),
-  );
+  return useDocumentValue(useDocument_fork(reference));
 }
 
 export function useSpecificDocumentOnceResult<T extends DocumentData>(

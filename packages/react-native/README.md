@@ -362,9 +362,3 @@ Use `useDocumentOnceResult` for a single fetch. For a document reference use
 support `useCollectionResult`, `useCollectionOnceResult` and
 `useCollectionCountOnceResult` with the same constraints as their tuple APIs.
 The existing tuple hooks still throw on Firestore errors.
-
-Document results also expose `snapshot`, including for missing documents.
-Pass `{ includeMetadataChanges: true }` as the last argument to
-`useDocumentResult` or `useSpecificDocumentResult` to receive transitions
-from cached to server-confirmed data even when the fields stay the same.
-Read `snapshot?.metadata.fromCache` to distinguish those events.

@@ -60,11 +60,11 @@ export function useCollectionCountOnceResult<T extends DocumentData>(
   collectionRef: CollectionReference<T>,
   ...queryConstraints: QueryConstraints
 ): ReadResult<number> {
-  const [value, loading, error] = useCollectionCount(
+  const [value, isLoading, error] = useCollectionCount(
     firestoreQuery(collectionRef, ...queryConstraints),
   );
 
-  return { value, loading, error };
+  return { value, isLoading, error };
 }
 
 export function useCollectionCountOnce<T extends DocumentData>(

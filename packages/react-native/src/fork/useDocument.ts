@@ -1,5 +1,5 @@
 import { getDoc, onDocSnapshot } from "../firestore";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import type {
   DocumentData,
   DocumentReference,
@@ -38,22 +38,18 @@ export const useDocument_fork = <T extends DocumentData>(
       setValue(undefined);
       return;
     }
-    let active = true;
-    const onNext = (snapshot: DocumentSnapshot<T>) => {
-      if (active) setValue(snapshot);
-    };
-    const onError = (failure: Error) => {
-      if (active) setError(failure);
-    };
     const unsubscribe = onDocSnapshot(
       ref.current,
       options?.snapshotListenOptions,
-      onNext,
-      onError,
+      setValue,
+      (err: Error) => {
+        if (err instanceof Error) {
+          setError(err);
+        }
+      },
     );
 
     return () => {
-      active = false;
       unsubscribe();
     };
   }, [
@@ -64,7 +60,7 @@ export const useDocument_fork = <T extends DocumentData>(
 
   /** The comparison ref updates in an effect, one render after the prop. */
   if (!isRefEqual(docRef, ref.current)) return [undefined, true, undefined];
-  return [value, loading, error];
+  return [value!, loading, error];
 };
 
 export function useDocumentOnce_fork<T extends DocumentData>(
@@ -78,35 +74,50 @@ export function useDocumentOnce_fork<T extends DocumentData>(
   const isMounted = useIsMounted();
   const ref = useIsFirestoreRefEqual(docRef, reset);
 
-  const generation = useRef(0);
-  const reloadData = useCallback(async () => {
-    const request = ++generation.current;
-    const reference = ref.current;
-    if (!reference) {
+  const loadData = useCallback(
+    async (reference?: DocumentReference<T> | null, opts?: OnceOptions) => {
+      if (!reference) {
+        setValue(undefined);
+        return;
+      }
+      try {
+        const result = await getDoc(reference, opts?.getOptions?.source);
+        if (isMounted.current) {
+          setValue(result);
+        }
+      } catch (err: unknown) {
+        if (isMounted.current) {
+          if (err instanceof Error) {
+            setError(err);
+          }
+        }
+      }
+    },
+    [],
+  );
+
+  const reloadData = useCallback(
+    () => loadData(ref.current, options),
+    [loadData, ref.current],
+  );
+
+  useEffect(() => {
+    if (!ref.current) {
       setValue(undefined);
       return;
     }
 
-    try {
-      const result = await getDoc(reference, options?.getOptions?.source);
-      if (isMounted.current && request === generation.current) setValue(result);
-    } catch (failure) {
-      if (isMounted.current && request === generation.current) {
-        setError(failure as Error);
+    loadData(ref.current, options).catch((err: unknown) => {
+      if (err instanceof Error) {
+        setError(err);
       }
-    }
-  }, [ref, options?.getOptions?.source, isMounted, setValue, setError]);
+    });
+  }, [ref.current]);
 
-  useEffect(() => {
-    void reloadData();
-    return () => {
-      generation.current++;
-    };
-  }, [ref.current, reloadData]);
-
-  if (!isRefEqual(docRef, ref.current))
+  if (!isRefEqual(docRef, ref.current)) {
     return [undefined, true, undefined, reloadData];
-  return [value, loading, error, reloadData];
+  }
+  return [value!, loading, error, reloadData];
 }
 
 export function useDocumentData_fork<T extends DocumentData>(

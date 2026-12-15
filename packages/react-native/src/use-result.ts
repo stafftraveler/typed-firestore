@@ -7,6 +7,7 @@ import type {
   DocumentSnapshot,
   QueryConstraints,
   QuerySnapshot,
+  SnapshotListenOptions,
 } from "./firestore-types";
 import {
   useCollection_fork,
@@ -38,13 +39,16 @@ function useDocumentValue<T extends DocumentData>([snapshot, loading, error]: [
         : undefined,
     [snapshot],
   );
-  return { value, loading, error };
+  return { value, loading, error, snapshot };
 }
 
 export function useSpecificDocumentResult<T extends DocumentData>(
   reference?: DocumentReference<T>,
+  snapshotListenOptions?: SnapshotListenOptions,
 ) {
-  return useDocumentValue(useDocument_fork(reference));
+  return useDocumentValue(
+    useDocument_fork(reference, { snapshotListenOptions }),
+  );
 }
 
 export function useSpecificDocumentOnceResult<T extends DocumentData>(
@@ -56,8 +60,12 @@ export function useSpecificDocumentOnceResult<T extends DocumentData>(
 export function useDocumentResult<T extends DocumentData>(
   collection: CollectionReference<T>,
   id?: string,
+  options?: SnapshotListenOptions,
 ) {
-  return useSpecificDocumentResult(id ? doc(collection, id) : undefined);
+  return useSpecificDocumentResult(
+    id ? doc(collection, id) : undefined,
+    options,
+  );
 }
 
 export function useDocumentOnceResult<T extends DocumentData>(

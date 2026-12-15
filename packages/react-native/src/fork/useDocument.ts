@@ -63,7 +63,11 @@ export const useDocument_fork = <T extends DocumentData>(
     return () => {
       unsubscribe();
     };
-  }, [ref.current]);
+  }, [
+    ref.current,
+    options?.snapshotListenOptions?.includeMetadataChanges,
+    options?.snapshotListenOptions?.source,
+  ]);
 
   return [value!, loading, error];
 };

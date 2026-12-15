@@ -11,7 +11,7 @@ export function getCount<T extends DocumentData>(query: Query<T>) {
   return manager.run({ query });
 }
 
-export function experimental_registerGetCountMiddleware(
+export function registerGetCountMiddleware(
   middleware: Parameters<(typeof manager)["use"]>[0],
 ) {
   return manager.use(middleware);

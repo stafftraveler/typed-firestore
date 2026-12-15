@@ -41,7 +41,7 @@ export function onDocsSnapshot<T extends DocumentData>(
   });
 }
 
-export function experimental_registerOnDocsSnapshotMiddleware(
+export function registerOnDocsSnapshotMiddleware(
   middleware: Parameters<(typeof manager)["use"]>[0],
 ) {
   return manager.use(middleware);

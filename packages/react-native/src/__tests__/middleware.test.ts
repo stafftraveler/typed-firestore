@@ -5,11 +5,11 @@ import {
   type DocumentReference,
   getDoc,
   getDocs,
-  experimental_registerGetDocMiddleware,
-  experimental_registerGetDocsMiddleware,
-  experimental_registerGetCountMiddleware,
-  experimental_registerOnDocSnapshotMiddleware,
-  experimental_registerOnDocsSnapshotMiddleware,
+  registerGetDocMiddleware,
+  registerGetDocsMiddleware,
+  registerGetCountMiddleware,
+  registerOnDocSnapshotMiddleware,
+  registerOnDocsSnapshotMiddleware,
   useDocument,
   useDocumentOnce,
   useCollection,
@@ -42,11 +42,11 @@ it("propagates rejections through the chain and removes registrations independen
   const error = new Error("offline");
   vi.mocked(sdk.getDoc).mockRejectedValue(error);
   const seen: string[] = [];
-  const remove = experimental_registerGetDocMiddleware((context, next) => {
+  const remove = registerGetDocMiddleware((context, next) => {
     seen.push("first");
     return next(context);
   });
-  const stop = experimental_registerGetDocMiddleware((context, next) => {
+  const stop = registerGetDocMiddleware((context, next) => {
     seen.push("second");
     return next(context);
   });
@@ -74,23 +74,23 @@ it("observes each hook and helper read once and preserves listener cleanup", asy
   vi.mocked(sdk.onSnapshot).mockReturnValue(unsubscribe);
   const reads: string[] = [];
   const stops = [
-    experimental_registerGetDocMiddleware((ctx, next) => {
+    registerGetDocMiddleware((ctx, next) => {
       reads.push("doc");
       return next(ctx);
     }),
-    experimental_registerGetDocsMiddleware((ctx, next) => {
+    registerGetDocsMiddleware((ctx, next) => {
       reads.push("docs");
       return next(ctx);
     }),
-    experimental_registerGetCountMiddleware((ctx, next) => {
+    registerGetCountMiddleware((ctx, next) => {
       reads.push("count");
       return next(ctx);
     }),
-    experimental_registerOnDocSnapshotMiddleware((ctx, next) => {
+    registerOnDocSnapshotMiddleware((ctx, next) => {
       reads.push("listen");
       return next(ctx);
     }),
-    experimental_registerOnDocsSnapshotMiddleware((ctx, next) => {
+    registerOnDocsSnapshotMiddleware((ctx, next) => {
       reads.push("listenMany");
       return next(ctx);
     }),

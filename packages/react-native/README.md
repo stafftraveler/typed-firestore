@@ -316,18 +316,18 @@ declare global {
 }
 ```
 
-### Experimental read middleware
+### Read middleware
 
 Register middleware before rendering to observe reads made by hooks and
-helpers. The five entry points are `experimental_registerGetDocMiddleware`,
-`experimental_registerGetDocsMiddleware`, `experimental_registerGetCountMiddleware`,
-`experimental_registerOnDocSnapshotMiddleware` and
-`experimental_registerOnDocsSnapshotMiddleware`. Each returns a function
+helpers. The five entry points are `registerGetDocMiddleware`,
+`registerGetDocsMiddleware`, `registerGetCountMiddleware`,
+`registerOnDocSnapshotMiddleware` and
+`registerOnDocsSnapshotMiddleware`. Each returns a function
 that removes that registration for future calls. Transaction reads stay on
 the transaction. With no registrations, reads go directly to the SDK.
 
 ```ts
-const remove = experimental_registerOnDocSnapshotMiddleware((context, next) => {
+const remove = registerOnDocSnapshotMiddleware((context, next) => {
   const unsubscribe = next({
     ...context,
     onNext(snapshot) {

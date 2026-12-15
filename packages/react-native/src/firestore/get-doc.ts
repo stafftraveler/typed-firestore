@@ -36,7 +36,7 @@ export function getDoc<T extends DocumentData>(
   }) as Promise<DocumentSnapshot<T>>;
 }
 
-export function experimental_registerGetDocMiddleware(
+export function registerGetDocMiddleware(
   middleware: Parameters<(typeof manager)["use"]>[0],
 ) {
   return manager.use(middleware);

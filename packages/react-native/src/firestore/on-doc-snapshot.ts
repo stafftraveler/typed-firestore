@@ -33,7 +33,7 @@ export function onDocSnapshot<T extends DocumentData>(
   onCompletion?: () => void,
 ) {
   return manager.run({
-    reference: reference as DocumentReference,
+    reference,
     options,
     onNext: onNext as (snapshot: DocumentSnapshot) => void,
     onError,

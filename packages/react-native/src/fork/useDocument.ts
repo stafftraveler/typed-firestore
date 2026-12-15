@@ -1,9 +1,4 @@
-import {
-  getDoc,
-  getDocFromCache,
-  getDocFromServer,
-  onSnapshot,
-} from "@react-native-firebase/firestore";
+import { getDoc, onDocSnapshot } from "../firestore";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type {
   DocumentData,
@@ -23,7 +18,6 @@ import type {
   DocumentDataOnceHook,
   DocumentHook,
   DocumentOnceHook,
-  GetOptions,
   OnceDataOptions,
   OnceOptions,
   Options,
@@ -51,9 +45,12 @@ export const useDocument_fork = <T extends DocumentData>(
     const onError = (error: Error) => {
       if (active) setError(error);
     };
-    const unsubscribe = options?.snapshotListenOptions
-      ? onSnapshot(ref.current, options.snapshotListenOptions, onNext, onError)
-      : onSnapshot(ref.current, onNext, onError);
+    const unsubscribe = onDocSnapshot(
+      ref.current,
+      options?.snapshotListenOptions,
+      onNext,
+      onError,
+    );
 
     return () => {
       active = false;
@@ -85,9 +82,9 @@ export function useDocumentOnce_fork<T extends DocumentData>(
       setValue(undefined);
       return;
     }
-    const get = getDocFnFromGetOptions(options?.getOptions);
+
     try {
-      const result = await get(reference);
+      const result = await getDoc(reference, options?.getOptions?.source);
       if (isMounted.current && request === generation.current) setValue(result);
     } catch (error) {
       if (
@@ -136,20 +133,6 @@ export function useDocumentDataOnce_fork<T extends DocumentData>(
 
   return [value, loading, error, reloadData];
 }
-
-const getDocFnFromGetOptions = (
-  { source }: GetOptions = { source: "default" },
-) => {
-  switch (source) {
-    default:
-    case "default":
-      return getDoc;
-    case "cache":
-      return getDocFromCache;
-    case "server":
-      return getDocFromServer;
-  }
-};
 
 const getValueFromSnapshot = <T extends DocumentData>(
   snapshot: DocumentSnapshot<T> | undefined,

@@ -1,12 +1,59 @@
+import { limit } from "@react-native-firebase/firestore";
+import { useMemo } from "react";
 import type {
   CollectionReference,
   DocumentData,
   QueryConstraints,
 } from "./firestore-types";
+import {
+  type CollectionHook,
+  type CollectionOnceHook,
+  useCollection_fork,
+  useCollectionOnce_fork,
+} from "./fork";
+import { makeMutableDocument } from "./make-mutable-document";
+import { query } from "./typed-modular";
 import type { FsMutableDocument } from "./types";
 import { getErrorMessage } from "./utils";
 
-import { useCollectionResult, useCollectionOnceResult } from "./use-result";
+function collectionQuery<T extends DocumentData>(
+  collection: CollectionReference<T>,
+  constraints: QueryConstraints,
+) {
+  return constraints.length
+    ? query(collection, ...constraints)
+    : query(collection, limit(500));
+}
+
+function useCollectionValue<T extends DocumentData>([
+  snapshot,
+  isLoading,
+  error,
+]: CollectionHook<T> | CollectionOnceHook<T>) {
+  const value = useMemo(
+    () => snapshot?.docs.map((item) => makeMutableDocument(item)),
+    [snapshot],
+  );
+  return { value, isLoading, error };
+}
+
+export function useCollectionResult<T extends DocumentData>(
+  collection: CollectionReference<T>,
+  ...constraints: QueryConstraints
+) {
+  return useCollectionValue(
+    useCollection_fork(collectionQuery(collection, constraints)),
+  );
+}
+
+export function useCollectionOnceResult<T extends DocumentData>(
+  collection: CollectionReference<T>,
+  ...constraints: QueryConstraints
+) {
+  return useCollectionValue(
+    useCollectionOnce_fork(collectionQuery(collection, constraints)),
+  );
+}
 
 export function useCollection<T extends DocumentData>(
   collectionRef: CollectionReference<T>,

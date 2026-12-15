@@ -1,4 +1,4 @@
-import type { ReadResult } from "./use-result";
+import type { ReadResult } from "./types";
 import { useCallback, useEffect } from "react";
 import {
   useLoadingValue,

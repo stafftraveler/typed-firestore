@@ -25,9 +25,7 @@ export function getDocs<T extends DocumentData>(
   query: Query<T>,
   source: GetSource = "default",
 ) {
-  return manager.run({ query: query as Query, source }) as Promise<
-    QuerySnapshot<T>
-  >;
+  return manager.run({ query, source }) as Promise<QuerySnapshot<T>>;
 }
 
 export function experimental_registerGetDocsMiddleware(

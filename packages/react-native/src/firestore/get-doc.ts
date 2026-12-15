@@ -31,7 +31,7 @@ export function getDoc<T extends DocumentData>(
   source: GetSource = "default",
 ) {
   return manager.run({
-    reference: reference as DocumentReference,
+    reference,
     source,
   }) as Promise<DocumentSnapshot<T>>;
 }

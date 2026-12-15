@@ -33,7 +33,7 @@ export function onDocsSnapshot<T extends DocumentData>(
   onCompletion?: () => void,
 ) {
   return manager.run({
-    query: query as Query,
+    query,
     options,
     onNext: onNext as (snapshot: QuerySnapshot) => void,
     onError,

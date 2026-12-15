@@ -8,7 +8,7 @@ const manager = new MiddlewareManager<
 >(({ query }) => getCountFromServer(query));
 
 export function getCount<T extends DocumentData>(query: Query<T>) {
-  return manager.run({ query: query as Query });
+  return manager.run({ query });
 }
 
 export function experimental_registerGetCountMiddleware(

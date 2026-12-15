@@ -42,8 +42,8 @@ export const useDocument_fork = <T extends DocumentData>(
     const onNext = (snapshot: DocumentSnapshot<T>) => {
       if (active) setValue(snapshot);
     };
-    const onError = (error: Error) => {
-      if (active) setError(error);
+    const onError = (failure: Error) => {
+      if (active) setError(failure);
     };
     const unsubscribe = onDocSnapshot(
       ref.current,
@@ -90,13 +90,9 @@ export function useDocumentOnce_fork<T extends DocumentData>(
     try {
       const result = await getDoc(reference, options?.getOptions?.source);
       if (isMounted.current && request === generation.current) setValue(result);
-    } catch (error) {
-      if (
-        isMounted.current &&
-        request === generation.current &&
-        error instanceof Error
-      ) {
-        setError(error);
+    } catch (failure) {
+      if (isMounted.current && request === generation.current) {
+        setError(failure as Error);
       }
     }
   }, [ref, options?.getOptions?.source, isMounted, setValue, setError]);

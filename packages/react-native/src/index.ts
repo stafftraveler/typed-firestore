@@ -14,3 +14,4 @@ export * from "./use-specific-document";
 export * from "./utils";
 export * from "./write-document";
 export { doc, query } from "./typed-modular";
+export * from "./use-result";

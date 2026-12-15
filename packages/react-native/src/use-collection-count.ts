@@ -1,3 +1,4 @@
+import type { ReadResult } from "./use-result";
 import { useCallback, useEffect } from "react";
 import {
   useLoadingValue,
@@ -55,14 +56,25 @@ function useCollectionCount<T extends DocumentData>(
   return [value, loading, error, reloadData];
 }
 
+export function useCollectionCountOnceResult<T extends DocumentData>(
+  collectionRef: CollectionReference<T>,
+  ...queryConstraints: QueryConstraints
+): ReadResult<number> {
+  const [value, loading, error] = useCollectionCount(
+    firestoreQuery(collectionRef, ...queryConstraints),
+  );
+
+  return { value, loading, error };
+}
+
 export function useCollectionCountOnce<T extends DocumentData>(
   collectionRef: CollectionReference<T>,
   ...queryConstraints: QueryConstraints
 ): [number, false] | [undefined, true] {
-  const [value, , error] = useCollectionCount(
-    firestoreQuery(collectionRef, ...queryConstraints),
+  const { value, error } = useCollectionCountOnceResult(
+    collectionRef,
+    ...queryConstraints,
   );
-
   if (error) {
     throw new Error(
       `Failed to execute query on ${collectionRef.path}: ${getErrorMessage(error)}`,

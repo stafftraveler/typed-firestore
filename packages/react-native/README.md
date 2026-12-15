@@ -343,3 +343,28 @@ Middleware runs in registration order. Return the promise or unsubscribe
 function from `next(context)` and forward errors to preserve caller behavior.
 The underlying typed operations are also exported as `getDoc`, `getDocs`,
 `getCount`, `onDocSnapshot` and `onDocsSnapshot`.
+
+### Handling read failures in a component
+
+Use the result hooks to handle Firestore errors without throwing during render.
+They return `{ value, loading, error }`. Check the error before treating an
+absent value as a missing document. The original error retains its SDK code.
+
+```ts
+const { value, loading, error } = useDocumentResult(items, id);
+if (error) return showError(error.code);
+if (loading) return showSpinner();
+return value ? showItem(value.data) : showMissing();
+```
+
+Use `useDocumentOnceResult` for a single fetch. For a document reference use
+`useSpecificDocumentResult` or `useSpecificDocumentOnceResult`. Collections
+support `useCollectionResult`, `useCollectionOnceResult` and
+`useCollectionCountOnceResult` with the same constraints as their tuple APIs.
+The existing tuple hooks still throw on Firestore errors.
+
+Document results also expose `snapshot`, including for missing documents.
+Pass `{ includeMetadataChanges: true }` as the last argument to
+`useDocumentResult` or `useSpecificDocumentResult` to receive transitions
+from cached to server-confirmed data even when the fields stay the same.
+Read `snapshot?.metadata.fromCache` to distinguish those events.

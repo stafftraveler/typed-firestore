@@ -319,13 +319,13 @@ declare global {
 ### Handling read failures in a component
 
 Use the result hooks to handle Firestore errors without throwing during render.
-They return `{ value, loading, error }`. Check the error before treating an
+They return `{ value, isLoading, error }`. Check the error before treating an
 absent value as a missing document. The original error retains its SDK code.
 
 ```ts
-const { value, loading, error } = useDocumentResult(items, id);
+const { value, isLoading, error } = useDocumentResult(items, id);
 if (error) return showError(error.message);
-if (loading) return showSpinner();
+if (isLoading) return showSpinner();
 return value ? showItem(value.data) : showMissing();
 ```
 

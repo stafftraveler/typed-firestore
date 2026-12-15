@@ -21,11 +21,15 @@ import { snapshotExists } from "./utils";
 /** A missing document and a failed read both finish loading. Only failures carry an error. */
 export type ReadResult<T> = {
   value: T | undefined;
-  loading: boolean;
+  isLoading: boolean;
   error: FirestoreError | undefined;
 };
 
-function useDocumentValue<T extends DocumentData>([snapshot, loading, error]: [
+function useDocumentValue<T extends DocumentData>([
+  snapshot,
+  isLoading,
+  error,
+]: [
   DocumentSnapshot<T> | undefined,
   boolean,
   FirestoreError | undefined,
@@ -38,7 +42,7 @@ function useDocumentValue<T extends DocumentData>([snapshot, loading, error]: [
         : undefined,
     [snapshot],
   );
-  return { value, loading, error };
+  return { value, isLoading, error };
 }
 
 export function useSpecificDocumentResult<T extends DocumentData>(
@@ -78,7 +82,7 @@ function collectionQuery<T extends DocumentData>(
 
 function useCollectionValue<T extends DocumentData>([
   snapshot,
-  loading,
+  isLoading,
   error,
 ]: [
   QuerySnapshot<T> | undefined,
@@ -90,7 +94,7 @@ function useCollectionValue<T extends DocumentData>([
     () => snapshot?.docs.map((item) => makeMutableDocument(item)),
     [snapshot],
   );
-  return { value, loading, error };
+  return { value, isLoading, error };
 }
 
 export function useCollectionResult<T extends DocumentData>(

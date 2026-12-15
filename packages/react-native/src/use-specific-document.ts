@@ -23,12 +23,12 @@ export function useSpecificDocumentMaybe<T extends DocumentData>(
   const {
     value: document,
     error,
-    loading,
+    isLoading,
   } = useSpecificDocumentResult(documentRef);
   if (error) {
     throw error;
   }
-  return [document, loading];
+  return [document, isLoading];
 }
 
 export function useSpecificDocumentData<T extends DocumentData>(

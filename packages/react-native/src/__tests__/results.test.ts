@@ -68,7 +68,7 @@ it("returns the original failure from each result hook", async () => {
   for (const result of hook.current) {
     expect(result.error).toBe(denied);
     expect(result.value).toBeUndefined();
-    expect(result.loading).toBe(false);
+    expect(result.isLoading).toBe(false);
   }
 });
 

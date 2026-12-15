@@ -63,3 +63,15 @@ it.each(["resolve", "reject"])(
     expect(hook.current.slice(0, 3)).toEqual([second, false, undefined]);
   },
 );
+
+it("retains a native rejection even when it comes from another JS realm", async () => {
+  const failure = {
+    code: "permission-denied",
+    message: "Denied",
+    name: "Error",
+  };
+  vi.mocked(getDoc).mockRejectedValueOnce(failure);
+  const hook = await renderHook(() => useDocumentOnce_fork(a));
+  expect(hook.current[1]).toBe(false);
+  expect(hook.current[2]).toBe(failure);
+});

@@ -352,7 +352,7 @@ absent value as a missing document. The original error retains its SDK code.
 
 ```ts
 const { value, loading, error } = useDocumentResult(items, id);
-if (error) return showError(error.code);
+if (error) return showError(error.message);
 if (loading) return showSpinner();
 return value ? showItem(value.data) : showMissing();
 ```

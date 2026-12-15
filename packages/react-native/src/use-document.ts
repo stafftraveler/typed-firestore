@@ -1,34 +1,19 @@
-import { useMemo } from "react";
-import { doc } from "./typed-modular";
 import type { CollectionReference, DocumentData } from "./firestore-types";
-import { useDocument_fork, useDocumentOnce_fork } from "./fork";
-import { makeMutableDocument } from "./make-mutable-document";
 import type { FsMutableDocument } from "./types.js";
-import { snapshotExists } from "./utils";
+
+import { useDocumentResult, useDocumentOnceResult } from "./use-result";
 
 export function useDocument<T extends DocumentData>(
   collectionRef: CollectionReference<T>,
   documentId?: string,
 ): [FsMutableDocument<T>, false] | [undefined, true] {
-  const ref = documentId ? doc(collectionRef, documentId) : undefined;
-  /**
-   * We do not need the loading state really. If there is no data, and there is
-   * no error, it means data is still loading.
-   */
-  const [snapshot, , error] = useDocument_fork(ref);
-
+  const { value: document, error } = useDocumentResult(
+    collectionRef,
+    documentId,
+  );
   if (error) {
     throw error;
   }
-
-  const document = useMemo(
-    () =>
-      snapshot && snapshotExists(snapshot)
-        ? makeMutableDocument(snapshot)
-        : undefined,
-    [snapshot],
-  );
-
   return document ? [document, false] : [undefined, true];
 }
 
@@ -37,22 +22,15 @@ export function useDocumentMaybe<T extends DocumentData>(
   collectionRef: CollectionReference<T>,
   documentId?: string,
 ): [FsMutableDocument<T> | undefined, boolean] {
-  const ref = documentId ? doc(collectionRef, documentId) : undefined;
-  const [snapshot, isLoading, error] = useDocument_fork(ref);
-
+  const {
+    value: document,
+    error,
+    loading,
+  } = useDocumentResult(collectionRef, documentId);
   if (error) {
     throw error;
   }
-
-  const document = useMemo(
-    () =>
-      snapshot && snapshotExists(snapshot)
-        ? makeMutableDocument(snapshot)
-        : undefined,
-    [snapshot],
-  );
-
-  return [document, isLoading];
+  return [document, loading];
 }
 
 export function useDocumentData<T extends DocumentData>(
@@ -76,25 +54,13 @@ export function useDocumentOnce<T extends DocumentData>(
   collectionRef: CollectionReference<T>,
   documentId?: string,
 ): [FsMutableDocument<T>, false] | [undefined, true] {
-  const ref = documentId ? doc(collectionRef, documentId) : undefined;
-  /**
-   * We do not need the loading state really. If there is no data, and there is
-   * no error, it means data is still loading.
-   */
-  const [snapshot, , error] = useDocumentOnce_fork(ref);
-
+  const { value: document, error } = useDocumentOnceResult(
+    collectionRef,
+    documentId,
+  );
   if (error) {
     throw error;
   }
-
-  const document = useMemo(
-    () =>
-      snapshot && snapshotExists(snapshot)
-        ? makeMutableDocument(snapshot)
-        : undefined,
-    [snapshot],
-  );
-
   return document ? [document, false] : [undefined, true];
 }
 

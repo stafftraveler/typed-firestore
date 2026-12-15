@@ -25,12 +25,12 @@ export function useDocumentMaybe<T extends DocumentData>(
   const {
     value: document,
     error,
-    loading,
+    isLoading,
   } = useDocumentResult(collectionRef, documentId);
   if (error) {
     throw error;
   }
-  return [document, loading];
+  return [document, isLoading];
 }
 
 export function useDocumentData<T extends DocumentData>(

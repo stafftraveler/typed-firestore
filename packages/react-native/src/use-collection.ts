@@ -47,12 +47,12 @@ export function useCollectionMaybe<T extends DocumentData>(
   const {
     value: docs,
     error,
-    loading,
+    isLoading,
   } = useCollectionResult(collectionRef, ...queryConstraints);
   if (error) {
     throw new Error(
       `Failed to execute query on ${collectionRef.path}: ${getErrorMessage(error)}`,
     );
   }
-  return [docs, loading];
+  return [docs, isLoading];
 }

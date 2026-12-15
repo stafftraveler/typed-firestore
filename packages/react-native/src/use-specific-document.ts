@@ -1,10 +1,46 @@
-import type { DocumentData, DocumentReference } from "./firestore-types";
-import type { FsMutableDocument } from "./types.js";
-
+import { useMemo } from "react";
+import type {
+  DocumentData,
+  DocumentReference,
+  SnapshotListenOptions,
+} from "./firestore-types";
 import {
-  useSpecificDocumentResult,
-  useSpecificDocumentOnceResult,
-} from "./use-result";
+  type DocumentHook,
+  type DocumentOnceHook,
+  useDocument_fork,
+  useDocumentOnce_fork,
+} from "./fork";
+import { makeMutableDocument } from "./make-mutable-document";
+import type { FsMutableDocument } from "./types";
+import { snapshotExists } from "./utils";
+
+function useDocumentValue<T extends DocumentData>([snapshot, isLoading, error]:
+  | DocumentHook<T>
+  | DocumentOnceHook<T>) {
+  const value = useMemo(
+    () =>
+      snapshot && snapshotExists(snapshot)
+        ? makeMutableDocument(snapshot)
+        : undefined,
+    [snapshot],
+  );
+  return { value, isLoading, error, snapshot };
+}
+
+export function useSpecificDocumentResult<T extends DocumentData>(
+  reference?: DocumentReference<T>,
+  snapshotListenOptions?: SnapshotListenOptions,
+) {
+  return useDocumentValue(
+    useDocument_fork(reference, { snapshotListenOptions }),
+  );
+}
+
+export function useSpecificDocumentOnceResult<T extends DocumentData>(
+  reference?: DocumentReference<T>,
+) {
+  return useDocumentValue(useDocumentOnce_fork(reference));
+}
 
 export function useSpecificDocument<T extends DocumentData>(
   documentRef: DocumentReference<T>,

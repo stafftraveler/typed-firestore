@@ -1,7 +1,32 @@
-import type { CollectionReference, DocumentData } from "./firestore-types";
-import type { FsMutableDocument } from "./types.js";
+import type {
+  CollectionReference,
+  DocumentData,
+  SnapshotListenOptions,
+} from "./firestore-types";
+import { doc } from "./typed-modular";
+import type { FsMutableDocument } from "./types";
+import {
+  useSpecificDocumentResult,
+  useSpecificDocumentOnceResult,
+} from "./use-specific-document";
 
-import { useDocumentResult, useDocumentOnceResult } from "./use-result";
+export function useDocumentResult<T extends DocumentData>(
+  collection: CollectionReference<T>,
+  id?: string,
+  options?: SnapshotListenOptions,
+) {
+  return useSpecificDocumentResult(
+    id ? doc(collection, id) : undefined,
+    options,
+  );
+}
+
+export function useDocumentOnceResult<T extends DocumentData>(
+  collection: CollectionReference<T>,
+  id?: string,
+) {
+  return useSpecificDocumentOnceResult(id ? doc(collection, id) : undefined);
+}
 
 export function useDocument<T extends DocumentData>(
   collectionRef: CollectionReference<T>,
